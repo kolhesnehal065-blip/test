@@ -1,0 +1,55 @@
+name: Backfill missing commits
+
+on:
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "How many months back to backfill"
+        required: true
+        default: "6"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Backfill days with no commits
+        run: |
+          git config user.email "kolhesnehal065@gmail.com"
+          git config user.name "kolhesnehal065-blip"
+
+          MONTHS="${{ inputs.months }}"
+          TODAY=$(date -u +%Y-%m-%d)
+          START_DATE=$(date -u -d "$MONTHS months ago" +%Y-%m-%d)
+
+          # Collect all dates that already have at least one commit in this repo
+          git log --format="%ad" --date=format:"%Y-%m-%d" | sort -u > /tmp/existing_dates.txt
+
+          current="$START_DATE"
+          created=0
+
+          while [[ "$current" < "$TODAY" || "$current" == "$TODAY" ]]; do
+            if ! grep -Fxq "$current" /tmp/existing_dates.txt; then
+              commit_ts="${current}T12:00:00Z"
+              echo "$commit_ts" > LAST_UPDATED
+              git add LAST_UPDATED
+              GIT_AUTHOR_DATE="$commit_ts" GIT_COMMITTER_DATE="$commit_ts" \
+                git commit -m "chore: update activity timestamp ($current)"
+              created=$((created + 1))
+            fi
+            current=$(date -u -d "$current + 1 day" +%Y-%m-%d)
+          done
+
+          if [ "$created" -gt 0 ]; then
+            echo "Created $created backfill commit(s). Pushing..."
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No missing days found."
+          fi
