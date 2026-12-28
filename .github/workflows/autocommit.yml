@@ -1,0 +1,35 @@
+name: Auto commit
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "44 7,9,11,15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-commit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  auto_commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update last activity timestamp
+        run: |
+          date -u '+%Y-%m-%dT%H:%M:%SZ' > LAST_UPDATED
+          git config user.email "kolhesnehal065@gmail.com"
+          git config user.name "kolhesnehal065-blip"
+          git add LAST_UPDATED
+          if git diff --cached --quiet; then
+            echo "No timestamp change to commit."
+            exit 0
+          fi
+          git commit -m "chore: update activity timestamp"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
