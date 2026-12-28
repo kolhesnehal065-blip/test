@@ -27,8 +27,8 @@ jobs:
           
       - name: Commit changes
         run: |
-          git config --local user.email "mazipanneh@gmail.com"
-          git config --local user.name "mazipan"
+          git config --local user.email "kolhesnehal065@gmail.com"
+          git config --local user.name "kolhesnehal065-blip"
           git add -A
           
           arr[0]="chore(bot): 😂 auto commit"
