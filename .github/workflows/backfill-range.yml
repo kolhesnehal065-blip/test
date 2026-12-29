@@ -16,7 +16,7 @@ on:
       commits_per_day:
         description: "How many commits to add per day"
         required: true
-        default: "8"
+        default: "5"
         type: string
       only_empty_days:
         description: "Only add commits on days with 0 commits?"
