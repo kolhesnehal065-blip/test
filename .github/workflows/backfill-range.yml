@@ -6,12 +6,12 @@ on:
       start_date:
         description: "Start date (YYYY-MM-DD)"
         required: true
-        default: "2026-10-01"
+        default: "2026-4-01"
         type: string
       end_date:
         description: "End date (YYYY-MM-DD)"
         required: true
-        default: "2026-11-07"
+        default: "2026-5-07"
         type: string
       commits_per_day:
         description: "How many commits to add per day"
